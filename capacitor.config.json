@@ -1,0 +1,9 @@
+{
+  "appId": "ir.chatino.app",
+  "appName": "Chatino",
+  "webDir": "www",
+  "server": {
+    "url": "https://dm2158694-web.github.io/chatino/",
+    "cleartext": false
+  }
+}
