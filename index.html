@@ -3,56 +3,484 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Chatino — چتینو</title>
+  <title>Chatino — چتینو | پیدا کردن هم‌صحبت بر اساس علایق</title>
   <style>
+    :root {
+      --bg: #0b1120;
+      --card: #111827;
+      --card-2: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --green: #22c55e;
+      --green-dark: #052e16;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
     body {
-      font-family: sans-serif;
-      background: #0f172a;
-      color: #f8fafc;
       margin: 0;
-      padding: 24px;
+      padding: 16px;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top, #172554 0%, var(--bg) 55%);
+      color: var(--text);
       line-height: 1.7;
+      min-height: 100vh;
     }
-    .card {
-      max-width: 520px;
-      margin: 40px auto;
-      background: #1e293b;
-      border: 1px solid #334155;
-      border-radius: 16px;
+
+    .container {
+      max-width: 680px;
+      margin: 20px auto 48px;
+    }
+
+    .hero {
+      background: rgba(17, 24, 39, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 20px;
       padding: 24px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
     }
-    h1 {
-      margin-top: 0;
-      font-size: 28px;
-      color: #38bdf8;
-    }
+
     .badge {
       display: inline-block;
-      background: #0f766e;
-      color: #ccfbf1;
+      background: rgba(34, 197, 94, 0.14);
+      color: #86efac;
+      border: 1px solid rgba(34, 197, 94, 0.3);
       padding: 4px 12px;
       border-radius: 999px;
       font-size: 13px;
       margin-bottom: 12px;
     }
-    .btn {
-      display: inline-block;
-      margin-top: 16px;
-      background: #22c55e;
-      color: #052e16;
-      font-weight: bold;
-      text-decoration: none;
-      padding: 12px 20px;
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 28px;
+      color: var(--accent);
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 15px;
+    }
+
+    .section {
+      margin-top: 20px;
+      background: rgba(17, 24, 39, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 22px;
+    }
+
+    .section-title {
+      margin: 0 0 6px;
+      font-size: 18px;
+      color: var(--text);
+    }
+
+    .section-desc {
+      margin: 0 0 16px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .interests-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .interest-btn {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 9px 16px;
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .interest-btn:hover {
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    .interest-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: #e0f2fe;
+      font-weight: 600;
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+
+    .selected-bar {
+      margin-top: 14px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .matches-list {
+      display: grid;
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .match-card {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .match-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .match-name {
+      font-weight: 700;
+      font-size: 16px;
+      color: #f1f5f9;
+    }
+
+    .match-score {
+      background: rgba(56, 189, 248, 0.16);
+      color: #7dd3fc;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .match-bio {
+      margin: 0;
+      font-size: 14px;
+      color: #cbd5e1;
+    }
+
+    .match-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tag {
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      color: var(--muted);
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+    }
+
+    .btn-primary {
+      align-self: flex-start;
+      background: var(--green);
+      color: var(--green-dark);
+      border: none;
+      border-radius: 12px;
+      padding: 10px 18px;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      transition: opacity 0.18s ease;
+    }
+
+    .btn-primary:hover {
+      opacity: 0.92;
+    }
+
+    .chat-box {
+      margin-top: 14px;
+      background: #090f1d;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      display: none;
+    }
+
+    .chat-box.visible {
+      display: block;
+    }
+
+    .chat-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid #1e293b;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .msg {
+      background: #1e293b;
+      padding: 10px 14px;
+      border-radius: 12px;
+      margin-bottom: 10px;
+      font-size: 14px;
+    }
+
+    .msg.user {
+      background: #0c4a6e;
+      color: #f0f9ff;
+    }
+
+    .chat-form {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .chat-input {
+      flex: 1;
+      background: #111827;
+      color: var(--text);
+      border: 1px solid var(--border);
       border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .chat-input:focus {
+      border-color: var(--accent);
+    }
+
+    .btn-send {
+      background: var(--accent);
+      color: #082f49;
+      border: none;
+      border-radius: 10px;
+      padding: 0 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .footer-note {
+      margin-top: 18px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
     }
   </style>
 </head>
 <body>
-  <div class="card">
-    <span class="badge">محیط امن و محترمانه</span>
-    <h1>چتینو (Chatino)</h1>
-    <p>پلتفرم ارتباط و پیدا کردن هم‌صحبت بر اساس علایق مشترک، با تمرکز بر امنیت، احترام و رعایت قوانین انتشار در استورها.</p>
-    <a class="btn" href="#start">شروع آشنایی و انتخاب علایق</a>
-  </div>
+  <main class="container">
+    <section class="hero">
+      <span class="badge">محیط امن، محترمانه و مبتنی بر علایق مشترک</span>
+      <h1>چتینو (Chatino)</h1>
+      <p class="subtitle">
+        فضایی ساده و محترمانه برای پیدا کردن هم‌صحبت بر اساس علایق واقعی؛ طراحی‌شده با رعایت اصول حریم خصوصی و قوانین انتشار در استورها.
+      </p>
+    </section>
+
+    <section class="section" id="start">
+      <h2 class="section-title">۱. علایق خودت را انتخاب کن</h2>
+      <p class="section-desc">حداقل یک یا چند موضوع را انتخاب کن تا پیشنهادهای هم‌صحبت متناسب با سلیقه‌ات نمایش داده شوند.</p>
+      <div class="interests-grid" id="interestsGrid"></div>
+      <div class="selected-bar" id="selectedSummary"></div>
+    </section>
+
+    <section class="section">
+      <h2 class="section-title">۲. پیشنهاد هم‌صحبت‌ها</h2>
+      <p class="section-desc">بر اساس علایق مشترک، هم‌صحبت‌های پیشنهادی مرتب می‌شوند:</p>
+      <div class="matches-list" id="matchesList"></div>
+
+      <div class="chat-box" id="chatBox">
+        <div class="chat-header">
+          <span id="chatPartnerName">گفت‌وگو</span>
+          <button type="button" class="interest-btn" id="closeChatBtn" style="padding: 4px 12px; font-size: 12px;">بستن</button>
+        </div>
+        <div id="chatMessages"></div>
+        <form class="chat-form" id="chatForm">
+          <input type="text" class="chat-input" id="chatInput" placeholder="پیام محترمانه خود را بنویسید..." required />
+          <button type="submit" class="btn-send">ارسال</button>
+        </form>
+      </div>
+    </section>
+
+    <p class="footer-note">
+      نسخه اولیه رابط کاربری Chatino — تمرکز بر گفت‌وگوی سازنده و احترام متقابل.
+    </p>
+  </main>
+
+  <script>
+    const INTERESTS = [
+      { id: "cinema", label: "🎬 فیلم و سریال" },
+      { id: "book", label: "📚 کتاب و مطالعه" },
+      { id: "sport", label: "⚽ ورزش و فوتبال" },
+      { id: "music", label: "🎵 موسیقی" },
+      { id: "travel", label: "🌿 سفر و طبیعت" },
+      { id: "tech", label: "💻 تکنولوژی و بازی" },
+      { id: "cafe", label: "☕ کافه و آشپزی" },
+      { id: "art", label: "🎨 هنر و عکاسی" }
+    ];
+
+    const CANDIDATES = [
+      {
+        name: "آرش",
+        bio: "علاقه‌مند به تحلیل فیلم‌های داستانی، دنبال کردن مسابقات فوتبال و گپ زدن درباره کتاب‌های غیرداستانی.",
+        interests: ["cinema", "sport", "book"]
+      },
+      {
+        name: "سارا",
+        bio: "عکاسی در طبیعت، کشف کافه‌های دنج و گوش دادن به موسیقی‌های بی‌کلام و آرامش‌بخش.",
+        interests: ["art", "travel", "cafe", "music"]
+      },
+      {
+        name: "نوید",
+        bio: "برنامه‌نویس و اهل بازی‌های فکری و تکنولوژی؛ خوشحال می‌شوم درباره ایده‌های تازه و کتاب حرف بزنیم.",
+        interests: ["tech", "book", "cinema"]
+      },
+      {
+        name: "الهام",
+        bio: "دنبال سفرهای کوتاه آخر هفته، دستورهای آشپزی خانگی و معرفی فیلم‌های خوب برای آخر شب.",
+        interests: ["travel", "cafe", "cinema", "music"]
+      }
+    ];
+
+    let selectedIds = new Set(["cinema", "sport"]);
+    let activePartner = null;
+
+    const interestsGrid = document.getElementById("interestsGrid");
+    const selectedSummary = document.getElementById("selectedSummary");
+    const matchesList = document.getElementById("matchesList");
+    const chatBox = document.getElementById("chatBox");
+    const chatPartnerName = document.getElementById("chatPartnerName");
+    const chatMessages = document.getElementById("chatMessages");
+    const chatForm = document.getElementById("chatForm");
+    const chatInput = document.getElementById("chatInput");
+    const closeChatBtn = document.getElementById("closeChatBtn");
+
+    function getInterestLabel(id) {
+      const found = INTERESTS.find(item => item.id === id);
+      return found ? found.label : id;
+    }
+
+    function renderInterests() {
+      interestsGrid.innerHTML = "";
+      INTERESTS.forEach(item => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "interest-btn" + (selectedIds.has(item.id) ? " active" : "");
+        btn.textContent = item.label;
+        btn.addEventListener("click", () => {
+          if (selectedIds.has(item.id)) {
+            if (selectedIds.size > 1) {
+              selectedIds.delete(item.id);
+            }
+          } else {
+            selectedIds.add(item.id);
+          }
+          renderInterests();
+          renderMatches();
+        });
+        interestsGrid.appendChild(btn);
+      });
+
+      const names = Array.from(selectedIds).map(getInterestLabel).join(" ، ");
+      selectedSummary.textContent = `علایق فعال (${selectedIds.size}): ${names}`;
+    }
+
+    function renderMatches() {
+      const ranked = CANDIDATES.map(person => {
+        const common = person.interests.filter(id => selectedIds.has(id));
+        const percent = selectedIds.size
+          ? Math.round((common.length / selectedIds.size) * 100)
+          : 0;
+        return { ...person, common, percent };
+      }).sort((a, b) => b.common.length - a.common.length || b.percent - a.percent);
+
+      matchesList.innerHTML = "";
+      ranked.forEach(person => {
+        const card = document.createElement("article");
+        card.className = "match-card";
+
+        const tagsHtml = person.interests
+          .map(id => `<span class="tag">${getInterestLabel(id)}</span>`)
+          .join("");
+
+        const commonText = person.common.length
+          ? `${person.common.length} علاقه مشترک (${Math.min(person.percent, 100)}٪ هم‌سویی)`
+          : "پیشنهاد آشنایی جدید";
+
+        card.innerHTML = `
+          <div class="match-top">
+            <span class="match-name">${person.name}</span>
+            <span class="match-score">${commonText}</span>
+          </div>
+          <p class="match-bio">${person.bio}</p>
+          <div class="match-tags">${tagsHtml}</div>
+          <button type="button" class="btn-primary">شروع گفت‌وگوی محترمانه</button>
+        `;
+
+        card.querySelector(".btn-primary").addEventListener("click", () => {
+          openChat(person);
+        });
+
+        matchesList.appendChild(card);
+      });
+    }
+
+    function addMessage(text, sender = "partner") {
+      const div = document.createElement("div");
+      div.className = "msg" + (sender === "user" ? " user" : "");
+      div.textContent = text;
+      chatMessages.appendChild(div);
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+    function openChat(person) {
+      activePartner = person;
+      chatPartnerName.textContent = `گفت‌وگو با ${person.name}`;
+      chatMessages.innerHTML = "";
+      chatBox.classList.add("visible");
+
+      const sharedNames = person.common.map(getInterestLabel).join(" و ");
+      const intro = sharedNames
+        ? `سلام! خوشحالم که در «${sharedNames}» هم‌سلیقه هستیم. نظرت درباره این موضوع چیه؟`
+        : `سلام! خوشبختم؛ دوست داری درباره چه موضوعی گپ بزنیم؟`;
+
+      addMessage(`${person.name}: ${intro}`, "partner");
+      chatBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    chatForm.addEventListener("submit", e => {
+      e.preventDefault();
+      const text = chatInput.value.trim();
+      if (!text || !activePartner) return;
+
+      addMessage(`شما: ${text}`, "user");
+      chatInput.value = "";
+
+      setTimeout(() => {
+        addMessage(
+          `${activePartner.name}: نکته جالبی گفتی! در چتینو همیشه با لحن محترمانه و صمیمی می‌تونیم موضوع رو ادامه بدیم.`,
+          "partner"
+        );
+      }, 450);
+    });
+
+    closeChatBtn.addEventListener("click", () => {
+      chatBox.classList.remove("visible");
+      activePartner = null;
+    });
+
+    renderInterests();
+    renderMatches();
+  </script>
 </body>
 </html>
