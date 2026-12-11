@@ -16,7 +16,6 @@
       --muted: #9ca3af;
       --border: #2c3042;
       --success: #10b981;
-      --lock: #f59e0b;
     }
 
     * {
@@ -188,11 +187,6 @@
       color: #fff;
     }
 
-    .filter-btn.locked {
-      border-color: rgba(245, 158, 11, 0.45);
-      color: var(--lock);
-    }
-
     .custom-filter-box {
       background: var(--card-2);
       border: 1px solid var(--border);
@@ -223,103 +217,6 @@
       border-color: var(--primary);
       background: rgba(124, 92, 255, 0.2);
       color: #fff;
-    }
-
-    .user-item {
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px;
-      margin-bottom: 10px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .user-left {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 0;
-    }
-
-    .user-avatar {
-      width: 46px;
-      height: 46px;
-      border-radius: 14px;
-      background: rgba(124, 92, 255, 0.18);
-      border: 1px solid rgba(124, 92, 255, 0.4);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: bold;
-      color: #fff;
-      font-size: 16px;
-      flex-shrink: 0;
-      position: relative;
-    }
-
-    .online-dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background: var(--success);
-      position: absolute;
-      bottom: -2px;
-      right: -2px;
-      border: 2px solid var(--card-2);
-    }
-
-    .user-name {
-      font-size: 13px;
-      font-weight: bold;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .user-sub {
-      font-size: 11px;
-      color: var(--muted);
-      margin-top: 3px;
-    }
-
-    .user-bio {
-      font-size: 11px;
-      color: #d1d5db;
-      margin-top: 4px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      max-width: 210px;
-    }
-
-    .user-actions {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      flex-shrink: 0;
-    }
-
-    .btn-mini {
-      border: none;
-      border-radius: 10px;
-      padding: 6px 10px;
-      font-size: 11px;
-      font-weight: bold;
-      cursor: pointer;
-    }
-
-    .btn-mini-primary {
-      background: var(--primary);
-      color: #fff;
-    }
-
-    .btn-mini-like {
-      background: rgba(239, 68, 68, 0.15);
-      color: #f87171;
-      border: 1px solid rgba(239, 68, 68, 0.35);
     }
 
     .custom-file-box {
@@ -371,17 +268,6 @@
 
     .btn-primary:hover {
       background: var(--primary-hover);
-    }
-
-    .btn-gold {
-      background: linear-gradient(135deg, #f5b942, #d97706);
-      color: #111827;
-    }
-
-    .btn-outline {
-      background: transparent;
-      border: 1px solid var(--border);
-      color: var(--text);
     }
 
     .profile-summary {
@@ -495,6 +381,10 @@
       cursor: pointer;
     }
 
+    .nav-center-btn.active {
+      box-shadow: 0 0 0 2px #fff, 0 6px 18px rgba(124, 92, 255, 0.6);
+    }
+
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -527,11 +417,6 @@
       border-radius: 14px;
       padding: 14px;
       margin-bottom: 10px;
-    }
-
-    .plan-card.vip {
-      border-color: var(--gold);
-      background: linear-gradient(180deg, rgba(245, 185, 66, 0.12), var(--card-2));
     }
 
     .plan-header {
@@ -581,11 +466,10 @@
         <span>چتینو</span>
       </div>
       <div class="top-actions">
-        <button class="pill-btn coins" onclick="openStoreModal()">
+        <button class="pill-btn coins" onclick="openCoinsModal()">
           <span>🪙</span>
           <span id="coinBalanceDisplay">5</span>
         </button>
-        <button class="pill-btn" id="subStatusBtn" onclick="openStoreModal()">بدون اشتراک</button>
       </div>
     </header>
 
@@ -605,7 +489,7 @@
         <div class="card">
           <div class="section-title">
             <span>درخواست‌های چت</span>
-            <span style="font-size:11px; color:var(--gold);">بدون اشتراک: ۲ سکه | اشتراک: ۱ سکه</span>
+            <span style="font-size:11px; color:var(--gold);">هر درخواست: ۲ سکه</span>
           </div>
           <div id="requestsList">
             <div class="empty-state">هیچ درخواست چتی وجود ندارد.</div>
@@ -621,10 +505,7 @@
 
           <div class="filter-bar">
             <button id="filterAllBtn" class="filter-btn active" onclick="setUserFilter('all')">همه کاربران</button>
-            <button id="filterCustomBtn" class="filter-btn" onclick="handleCustomFilterClick()">
-              <span id="customLockIcon">🔒</span>
-              <span>سفارشی</span>
-            </button>
+            <button id="filterCustomBtn" class="filter-btn" onclick="setUserFilter('custom')">سفارشی</button>
           </div>
 
           <div id="customFilterBox" class="custom-filter-box hidden">
@@ -731,11 +612,11 @@
       </section>
     </main>
 
-    <div id="storeModal" class="modal-backdrop">
+    <div id="coinsModal" class="modal-backdrop">
       <div class="modal">
         <div class="section-title">
-          <span>سکه روزانه و اشتراک سه‌ماهه</span>
-          <button class="pill-btn" onclick="closeStoreModal()">بستن</button>
+          <span>سکه روزانه</span>
+          <button class="pill-btn" onclick="closeCoinsModal()">بستن</button>
         </div>
 
         <div class="plan-card" style="border-color: rgba(16, 185, 129, 0.4);">
@@ -744,16 +625,7 @@
             <span style="color:var(--success); font-size:12px;">+۵ سکه رایگان</span>
           </div>
           <div class="plan-desc">هر ۲۴ ساعت یک‌بار ۵ سکه رایگان دریافت کنید.</div>
-          <button id="claimDailyBtn" class="btn btn-outline" onclick="claimDailyCoins()">دریافت ۵ سکه روزانه</button>
-        </div>
-
-        <div class="plan-card vip">
-          <div class="plan-header">
-            <span>👑 اشتراک سه‌ماهه نامحدود</span>
-            <span style="color:var(--gold);">باز شدن سفارشی + نامحدود</span>
-          </div>
-          <div class="plan-desc">باز شدن جستجوی سفارشی (جنسیت، شهر و بازه سن)، چت و ارسال پیام نامحدود بدون کسر سکه.</div>
-          <button class="btn btn-gold" onclick="startSubscriptionPurchase('3m')">خرید اشتراک سه‌ماهه</button>
+          <button id="claimDailyBtn" class="btn btn-primary" onclick="claimDailyCoins()">دریافت ۵ سکه روزانه</button>
         </div>
       </div>
     </div>
@@ -767,7 +639,7 @@
         <span>📩</span>
         <span>درخواست‌ها</span>
       </button>
-      <button class="nav-center-btn" onclick="switchTab('online')" title="کاربران آنلاین">+</button>
+      <button class="nav-center-btn" data-tab="online" onclick="openOnlineFromPlus()" title="کاربران آنلاین">+</button>
       <button class="nav-item" data-tab="likes" onclick="switchTab('likes')">
         <span>❤️</span>
         <span>لایک و بازدیدها</span>
@@ -780,28 +652,14 @@
   </div>
 
   <script>
-    const PAYMENT_LINKS = {
-      '3m': ''
-    };
-
-    const STORAGE_KEY = 'chatino_single_device_v3';
-
-    const ONLINE_USERS = [
-      { id: 1, name: 'سارا', gender: 'دختر', age: 23, city: 'تهران', bio: 'علاقه‌مند به کتاب، موسیقی و گفتگوی صمیمی' },
-      { id: 2, name: 'آرش', gender: 'پسر', age: 27, city: 'تهران', bio: 'برنامه‌نویسی، فیلم و آخرهفته‌های فعال' },
-      { id: 3, name: 'نیلوفر', gender: 'دختر', age: 25, city: 'اصفهان', bio: 'عکاسی و سفرگردی در شهرهای مختلف' },
-      { id: 4, name: 'کیان', gender: 'پسر', age: 22, city: 'تهران', bio: 'دانشجو، گیمینگ و ورزش صبحگاهی' },
-      { id: 5, name: 'مریم', gender: 'دختر', age: 29, city: 'شیراز', bio: 'طراحی گرافیک، شعر و کافه‌گردی' }
-    ];
+    const STORAGE_KEY = 'chatino_single_device_v5';
 
     let appState = {
       installedAt: Date.now(),
       coins: 5,
       lastDailyClaim: 0,
-      hasSubscription: false,
       userFilterMode: 'all',
       customGender: 'all',
-      likedUsers: [],
       profile: {
         name: '',
         gender: '',
@@ -844,11 +702,7 @@
     }
 
     function renderApp() {
-      document.getElementById('coinBalanceDisplay').textContent =
-        appState.hasSubscription ? 'نامحدود' : appState.coins;
-
-      document.getElementById('subStatusBtn').textContent =
-        appState.hasSubscription ? 'اشتراک ۳ ماهه فعال' : 'بدون اشتراک';
+      document.getElementById('coinBalanceDisplay').textContent = appState.coins;
 
       document.getElementById('inputName').value = appState.profile.name || '';
       document.getElementById('inputGender').value = appState.profile.gender || '';
@@ -886,47 +740,23 @@
         phEl.textContent = (appState.profile.name || 'ک').charAt(0);
       }
 
-      if (!appState.hasSubscription && appState.userFilterMode === 'custom') {
-        appState.userFilterMode = 'all';
-      }
-
       syncFilterButtons();
       renderOnlineUsers();
-      renderLikesList();
       updateDailyButton();
     }
 
     function syncFilterButtons() {
-      const customBtn = document.getElementById('filterCustomBtn');
-      const lockIcon = document.getElementById('customLockIcon');
-      const isUnlocked = Boolean(appState.hasSubscription);
-
-      lockIcon.textContent = isUnlocked ? '' : '🔒';
-      customBtn.classList.toggle('locked', !isUnlocked);
-
-      document.getElementById('filterAllBtn').classList.toggle('active', appState.userFilterMode === 'all');
-      customBtn.classList.toggle('active', appState.userFilterMode === 'custom' && isUnlocked);
-      document.getElementById('customFilterBox').classList.toggle('hidden', !(appState.userFilterMode === 'custom' && isUnlocked));
+      const isCustom = appState.userFilterMode === 'custom';
+      document.getElementById('filterAllBtn').classList.toggle('active', !isCustom);
+      document.getElementById('filterCustomBtn').classList.toggle('active', isCustom);
+      document.getElementById('customFilterBox').classList.toggle('hidden', !isCustom);
 
       document.querySelectorAll('.gender-pill').forEach(pill => {
         pill.classList.toggle('active', pill.dataset.gender === appState.customGender);
       });
     }
 
-    function handleCustomFilterClick() {
-      if (!appState.hasSubscription) {
-        showToast('جستجوی سفارشی مخصوص اشتراک سه‌ماهه است.');
-        openStoreModal();
-        return;
-      }
-      setUserFilter('custom');
-    }
-
     function setUserFilter(mode) {
-      if (mode === 'custom' && !appState.hasSubscription) {
-        openStoreModal();
-        return;
-      }
       appState.userFilterMode = mode === 'custom' ? 'custom' : 'all';
       saveState();
       syncFilterButtons();
@@ -942,114 +772,34 @@
 
     function renderOnlineUsers() {
       const listEl = document.getElementById('onlineUsersList');
-      let users = ONLINE_USERS.slice();
-
-      if (appState.userFilterMode === 'custom' && appState.hasSubscription) {
+      if (appState.userFilterMode === 'custom') {
         const cityQuery = (document.getElementById('filterCityInput').value || '').trim();
-        const minAgeVal = parseInt(document.getElementById('filterMinAgeInput').value, 10);
-        const maxAgeVal = parseInt(document.getElementById('filterMaxAgeInput').value, 10);
+        const minAgeVal = (document.getElementById('filterMinAgeInput').value || '').trim();
+        const maxAgeVal = (document.getElementById('filterMaxAgeInput').value || '').trim();
+        const parts = [];
+        if (appState.customGender !== 'all') parts.push(`جنسیت: ${appState.customGender}`);
+        if (cityQuery) parts.push(`شهر: ${cityQuery}`);
+        if (minAgeVal || maxAgeVal) parts.push(`سن: ${minAgeVal || 'هر'} تا ${maxAgeVal || 'هر'}`);
 
-        users = users.filter(u => {
-          if (appState.customGender !== 'all' && u.gender !== appState.customGender) return false;
-          if (cityQuery && !u.city.includes(cityQuery)) return false;
-          if (!Number.isNaN(minAgeVal) && u.age < minAgeVal) return false;
-          if (!Number.isNaN(maxAgeVal) && u.age > maxAgeVal) return false;
-          return true;
-        });
-      }
-
-      if (!users.length) {
-        listEl.innerHTML = '<div class="empty-state">کاربری با این مشخصات آنلاین پیدا نشد.</div>';
-        return;
-      }
-
-      listEl.innerHTML = users.map(u => {
-        const isLiked = appState.likedUsers.includes(u.id);
-        return `
-          <div class="user-item">
-            <div class="user-left">
-              <div class="user-avatar">
-                <span>${u.name.charAt(0)}</span>
-                <span class="online-dot"></span>
-              </div>
-              <div>
-                <div class="user-name">
-                  <span>${u.name}</span>
-                  <span style="font-size:11px; color:var(--muted);">${u.gender} • ${u.age} سال</span>
-                </div>
-                <div class="user-sub">📍 ${u.city}</div>
-                <div class="user-bio">${u.bio}</div>
-              </div>
-            </div>
-            <div class="user-actions">
-              <button class="btn-mini btn-mini-primary" onclick="sendChatRequest('${u.name}')">درخواست چت</button>
-              <button class="btn-mini btn-mini-like" onclick="toggleLikeUser(${u.id}, '${u.name}')">
-                ${isLiked ? '❤️ لایک شد' : '🤍 لایک'}
-              </button>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function sendChatRequest(userName) {
-      if (appState.hasSubscription) {
-        showToast(`درخواست چت برای ${userName} ارسال شد (نامحدود).`);
-        return;
-      }
-      const cost = 2;
-      if (appState.coins < cost) {
-        showToast('سکه کافی نیست؛ سکه روزانه بگیرید یا اشتراک سه‌ماهه تهیه کنید.');
-        openStoreModal();
-        return;
-      }
-      appState.coins -= cost;
-      saveState();
-      renderApp();
-      showToast(`درخواست چت برای ${userName} ارسال شد (${cost} سکه کسر شد).`);
-    }
-
-    function toggleLikeUser(userId, userName) {
-      const idx = appState.likedUsers.indexOf(userId);
-      if (idx === -1) {
-        appState.likedUsers.push(userId);
-        showToast(`${userName} را لایک کردید.`);
+        listEl.innerHTML = `<div class="empty-state">${
+          parts.length ? `فیلتر سفارشی (${parts.join(' • ')}) فعال است.` : 'حالت سفارشی فعال است.'
+        }<br>هنوز کاربری در لیست آنلاین ثبت نشده است.</div>`;
       } else {
-        appState.likedUsers.splice(idx, 1);
-        showToast(`لایک ${userName} برداشته شد.`);
+        listEl.innerHTML = '<div class="empty-state">در حال نمایش همه کاربران.<br>هنوز کاربری در لیست آنلاین ثبت نشده است.</div>';
       }
-      saveState();
-      renderOnlineUsers();
-      renderLikesList();
-    }
-
-    function renderLikesList() {
-      const likesEl = document.getElementById('likesList');
-      const liked = ONLINE_USERS.filter(u => appState.likedUsers.includes(u.id));
-      if (!liked.length) {
-        likesEl.innerHTML = '<div class="empty-state">هنوز لایک یا بازدیدی ثبت نشده است.</div>';
-        return;
-      }
-      likesEl.innerHTML = liked.map(u => `
-        <div class="user-item">
-          <div class="user-left">
-            <div class="user-avatar"><span>${u.name.charAt(0)}</span></div>
-            <div>
-              <div class="user-name">${u.name} (${u.gender}، ${u.age} سال)</div>
-              <div class="user-sub">📍 ${u.city}</div>
-            </div>
-          </div>
-          <span style="font-size:12px; color:#f87171;">❤️ لایک‌شده</span>
-        </div>
-      `).join('');
     }
 
     function switchTab(tabName) {
       document.querySelectorAll('.tab-section').forEach(sec => sec.classList.add('hidden'));
       document.getElementById('tab-' + tabName).classList.remove('hidden');
-      document.querySelectorAll('.nav-item').forEach(btn => {
+      document.querySelectorAll('.bottom-nav [data-tab]').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.tab === tabName);
       });
+    }
+
+    function openOnlineFromPlus() {
+      switchTab('online');
+      renderOnlineUsers();
     }
 
     function handleProfileFileSelect(event) {
@@ -1103,26 +853,13 @@
       showToast('۵ سکه هدیه روزانه اضافه شد.');
     }
 
-    function startSubscriptionPurchase(planKey) {
-      const link = PAYMENT_LINKS[planKey];
-      if (link && link.trim()) {
-        window.open(link, '_blank');
-      }
-      appState.hasSubscription = true;
-      appState.userFilterMode = 'custom';
-      saveState();
-      closeStoreModal();
-      renderApp();
-      showToast('اشتراک سه‌ماهه فعال شد و جستجوی سفارشی باز گردید.');
-    }
-
-    function openStoreModal() {
+    function openCoinsModal() {
       updateDailyButton();
-      document.getElementById('storeModal').classList.add('open');
+      document.getElementById('coinsModal').classList.add('open');
     }
 
-    function closeStoreModal() {
-      document.getElementById('storeModal').classList.remove('open');
+    function closeCoinsModal() {
+      document.getElementById('coinsModal').classList.remove('open');
     }
 
     initApp();
