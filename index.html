@@ -128,7 +128,9 @@
       margin-bottom: 6px;
     }
 
-    input[type="text"] {
+    input[type="text"],
+    input[type="number"],
+    textarea {
       width: 100%;
       background: var(--card-2);
       border: 1px solid var(--border);
@@ -139,8 +141,52 @@
       outline: none;
     }
 
-    input[type="text"]:focus {
+    textarea {
+      min-height: 76px;
+      resize: vertical;
+    }
+
+    input:focus,
+    textarea:focus {
       border-color: var(--primary);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .filter-bar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .filter-btn {
+      flex: 1;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--muted);
+      border-radius: 12px;
+      padding: 9px 10px;
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .filter-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .custom-filter-box {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 12px;
     }
 
     .custom-file-box {
@@ -234,9 +280,25 @@
       margin-top: 4px;
     }
 
+    .meta-line {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .bio-preview {
+      font-size: 12px;
+      color: var(--text);
+      background: var(--card-2);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 14px;
+      line-height: 1.7;
+    }
+
     .empty-state {
       text-align: center;
-      padding: 28px 14px;
+      padding: 24px 14px;
       color: var(--muted);
       font-size: 13px;
       line-height: 1.8;
@@ -419,7 +481,28 @@
           <div class="section-title">
             <span>کاربران آنلاین</span>
           </div>
-          <div class="empty-state">هنوز کاربری در لیست آنلاین ثبت نشده است.</div>
+
+          <div class="filter-bar">
+            <button id="filterAllBtn" class="filter-btn active" onclick="setUserFilter('all')">همه کاربران</button>
+            <button id="filterCustomBtn" class="filter-btn" onclick="setUserFilter('custom')">سفارشی</button>
+          </div>
+
+          <div id="customFilterBox" class="custom-filter-box hidden">
+            <div class="grid-2">
+              <div class="form-group" style="margin-bottom:0;">
+                <label>شهر</label>
+                <input type="text" id="filterCityInput" placeholder="مثلاً تهران" oninput="renderOnlineFilterMessage()" />
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label>حداقل سن</label>
+                <input type="number" id="filterMinAgeInput" placeholder="مثلاً ۲۰" oninput="renderOnlineFilterMessage()" />
+              </div>
+            </div>
+          </div>
+
+          <div id="onlineEmptyMessage" class="empty-state">
+            در حال نمایش همه کاربران. هنوز کاربری در لیست آنلاین ثبت نشده است.
+          </div>
         </div>
       </section>
 
@@ -443,9 +526,12 @@
             <div id="profileAvatarPlaceholder" class="avatar">ک</div>
             <div>
               <div id="displayProfileName" style="font-weight:bold; font-size:16px;">کاربر چتینو</div>
+              <div id="displayProfileMeta" class="meta-line">سن و شهر ثبت نشده</div>
               <div id="displayDeviceStatus" class="badge-active">فعال روی این دستگاه</div>
             </div>
           </div>
+
+          <div id="displayProfileBio" class="bio-preview hidden"></div>
 
           <div class="form-group">
             <label>انتخاب یا تغییر عکس پروفایل</label>
@@ -461,6 +547,22 @@
           <div class="form-group">
             <label>نام شما</label>
             <input type="text" id="inputName" placeholder="نام خود را وارد کنید" />
+          </div>
+
+          <div class="grid-2">
+            <div class="form-group">
+              <label>سن</label>
+              <input type="number" id="inputAge" placeholder="مثلاً ۲۵" min="10" max="120" />
+            </div>
+            <div class="form-group">
+              <label>شهر</label>
+              <input type="text" id="inputCity" placeholder="مثلاً تهران" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>بیوگرافی</label>
+            <textarea id="inputBio" placeholder="درباره خودتان بنویسید..."></textarea>
           </div>
 
           <button class="btn btn-primary" onclick="saveProfile()">ذخیره پروفایل</button>
@@ -541,7 +643,7 @@
       '3m': ''
     };
 
-    const STORAGE_KEY = 'chatino_single_device_v1';
+    const STORAGE_KEY = 'chatino_single_device_v2';
 
     let appState = {
       installedAt: Date.now(),
@@ -549,8 +651,12 @@
       lastDailyClaim: 0,
       subscription: null,
       subscriptionExpiry: 0,
+      userFilterMode: 'all',
       profile: {
         name: '',
+        age: '',
+        city: '',
+        bio: '',
         avatar: ''
       }
     };
@@ -559,7 +665,12 @@
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved) {
         try {
-          appState = { ...appState, ...JSON.parse(saved) };
+          const parsed = JSON.parse(saved);
+          appState = {
+            ...appState,
+            ...parsed,
+            profile: { ...appState.profile, ...(parsed.profile || {}) }
+          };
         } catch (e) {}
       } else {
         saveState();
@@ -594,8 +705,26 @@
         subLabels[appState.subscription] || 'بدون اشتراک';
 
       document.getElementById('inputName').value = appState.profile.name || '';
+      document.getElementById('inputAge').value = appState.profile.age || '';
+      document.getElementById('inputCity').value = appState.profile.city || '';
+      document.getElementById('inputBio').value = appState.profile.bio || '';
+
       document.getElementById('displayProfileName').textContent =
         appState.profile.name || 'کاربر چتینو';
+
+      const metaParts = [];
+      if (appState.profile.age) metaParts.push(`${appState.profile.age} سال`);
+      if (appState.profile.city) metaParts.push(appState.profile.city);
+      document.getElementById('displayProfileMeta').textContent =
+        metaParts.length ? metaParts.join(' • ') : 'سن و شهر ثبت نشده';
+
+      const bioEl = document.getElementById('displayProfileBio');
+      if (appState.profile.bio && appState.profile.bio.trim()) {
+        bioEl.textContent = appState.profile.bio.trim();
+        bioEl.classList.remove('hidden');
+      } else {
+        bioEl.classList.add('hidden');
+      }
 
       const imgEl = document.getElementById('profileAvatarImg');
       const phEl = document.getElementById('profileAvatarPlaceholder');
@@ -609,7 +738,33 @@
         phEl.textContent = (appState.profile.name || 'ک').charAt(0);
       }
 
+      setUserFilter(appState.userFilterMode || 'all', false);
       updateDailyButton();
+    }
+
+    function setUserFilter(mode, shouldSave = true) {
+      appState.userFilterMode = mode === 'custom' ? 'custom' : 'all';
+      document.getElementById('filterAllBtn').classList.toggle('active', appState.userFilterMode === 'all');
+      document.getElementById('filterCustomBtn').classList.toggle('active', appState.userFilterMode === 'custom');
+      document.getElementById('customFilterBox').classList.toggle('hidden', appState.userFilterMode !== 'custom');
+      renderOnlineFilterMessage();
+      if (shouldSave) saveState();
+    }
+
+    function renderOnlineFilterMessage() {
+      const msgEl = document.getElementById('onlineEmptyMessage');
+      if (appState.userFilterMode === 'custom') {
+        const city = (document.getElementById('filterCityInput').value || '').trim();
+        const minAge = (document.getElementById('filterMinAgeInput').value || '').trim();
+        const details = [];
+        if (city) details.push(`شهر: ${city}`);
+        if (minAge) details.push(`حداقل سن: ${minAge}`);
+        msgEl.textContent = details.length
+          ? `فیلتر سفارشی (${details.join('، ')}) فعال است. هنوز کاربری ثبت نشده است.`
+          : 'حالت فیلتر سفارشی فعال است. هنوز کاربری ثبت نشده است.';
+      } else {
+        msgEl.textContent = 'در حال نمایش همه کاربران. هنوز کاربری در لیست آنلاین ثبت نشده است.';
+      }
     }
 
     function switchTab(tabName) {
@@ -635,6 +790,9 @@
 
     function saveProfile() {
       appState.profile.name = document.getElementById('inputName').value.trim();
+      appState.profile.age = document.getElementById('inputAge').value.trim();
+      appState.profile.city = document.getElementById('inputCity').value.trim();
+      appState.profile.bio = document.getElementById('inputBio').value.trim();
       saveState();
       renderApp();
       showToast('پروفایل ذخیره شد.');
