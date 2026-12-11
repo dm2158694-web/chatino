@@ -48,8 +48,11 @@ jobs:
             npm install
           fi
           npm install --no-save @capacitor/core @capacitor/cli @capacitor/android
+          if [ ! -f "capacitor.config.json" ]; then
+            npx cap init Chatino com.chatino.app --web-dir www
+          fi
           if [ ! -d "android" ]; then
-            npx cap add android --app-id com.chatino.app --app-name "Chatino"
+            npx cap add android
           fi
           npx cap sync android
 
