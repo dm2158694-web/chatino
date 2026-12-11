@@ -353,6 +353,38 @@
       gap: 10px;
     }
 
+    .chat-row {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+    }
+
+    .chat-row:hover {
+      border-color: var(--primary);
+    }
+
+    .unread-badge {
+      min-width: 24px;
+      height: 24px;
+      padding: 0 7px;
+      border-radius: 999px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 12px;
+      font-weight: bold;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
     .user-info {
       display: flex;
       align-items: center;
@@ -463,17 +495,48 @@
       padding: 18px;
     }
 
+    #chatModal {
+      padding: 0;
+      z-index: 120;
+    }
+
+    #chatModal .modal {
+      width: 100vw;
+      height: 100dvh;
+      max-width: none;
+      max-height: none;
+      border-radius: 0;
+      border: none;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    #chatModal .section-title {
+      flex-shrink: 0;
+      margin-bottom: 10px;
+    }
+
     .chat-box {
-      max-height: 300px;
+      flex: 1;
+      min-height: 0;
+      max-height: none;
       overflow-y: auto;
       background: var(--card-2);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 10px;
+      padding: 12px;
       margin-bottom: 10px;
       display: flex;
       flex-direction: column;
       gap: 8px;
+    }
+
+    .chat-input-bar {
+      display: flex;
+      gap: 8px;
+      flex-shrink: 0;
     }
 
     .msg-bubble {
@@ -496,6 +559,26 @@
       background: var(--card);
       border: 1px solid var(--border);
       color: var(--text);
+    }
+
+    .msg-meta {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-right: 6px;
+      font-size: 11px;
+      vertical-align: bottom;
+      user-select: none;
+    }
+
+    .tick-sent {
+      color: rgba(255, 255, 255, 0.72);
+      font-weight: bold;
+    }
+
+    .tick-read {
+      color: #38bdf8;
+      font-weight: bold;
     }
 
     .plan-card {
@@ -564,7 +647,7 @@
       <section id="tab-chats" class="tab-section hidden">
         <div class="card">
           <div class="section-title">
-            <span>گفتگوهای فعال</span>
+            <span>چت‌ها</span>
           </div>
           <div id="chatsList">
             <div class="empty-state">هنوز گفتگویی ثبت نشده است.</div>
@@ -709,7 +792,7 @@
         <div id="chatMessagesBox" class="chat-box">
           <div class="empty-state">هنوز پیامی ارسال نشده است.</div>
         </div>
-        <div style="display:flex; gap:8px;">
+        <div class="chat-input-bar">
           <input type="text" id="chatMessageInput" placeholder="پیام خود را بنویسید..." onkeydown="if(event.key==='Enter') sendChatMessage()" />
           <button class="btn btn-primary btn-sm" onclick="sendChatMessage()">ارسال</button>
         </div>
@@ -768,6 +851,7 @@
       lastDailyClaim: 0,
       userFilterMode: 'all',
       customGender: 'all',
+      lastReadByRoom: {},
       profile: {
         name: '',
         gender: '',
@@ -782,6 +866,7 @@
     let remoteUsers = {};
     let remoteRequests = {};
     let remoteLikes = {};
+    let roomMessagesMap = {};
     let activeChatRoomId = null;
     let activeChatPeer = null;
     let activeChatMessages = {};
@@ -808,6 +893,10 @@
         .replace(/"/g, '&quot;');
     }
 
+    function toPersianDigits(num) {
+      return String(num ?? 0).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
+    }
+
     async function dbGet(path) {
       const cleanUrl = FIREBASE_DB_URL.replace(/\/+$/, '');
       const res = await fetch(`${cleanUrl}/${path}.json`);
@@ -823,6 +912,17 @@
         body: JSON.stringify(data)
       });
       if (!res.ok) throw new Error('DB write error');
+      return await res.json();
+    }
+
+    async function dbPatch(path, data) {
+      const cleanUrl = FIREBASE_DB_URL.replace(/\/+$/, '');
+      const res = await fetch(`${cleanUrl}/${path}.json`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      });
+      if (!res.ok) throw new Error('DB patch error');
       return await res.json();
     }
 
@@ -852,28 +952,75 @@
       } catch (e) {}
     }
 
+    async function markIncomingMessagesReadInDb(roomId, msgsObj) {
+      if (!roomId || !msgsObj) return;
+      const updates = {};
+      const now = Date.now();
+      Object.entries(msgsObj).forEach(([msgId, m]) => {
+        if (m && m.senderId && m.senderId !== deviceId && !m.readAt) {
+          updates[`${msgId}/readAt`] = now;
+          m.readAt = now;
+        }
+      });
+      if (Object.keys(updates).length > 0) {
+        try {
+          await dbPatch(`messages/${roomId}`, updates);
+        } catch (e) {}
+      }
+    }
+
     async function syncFirebaseData() {
       try {
-        const [usersData, reqsData, likesData] = await Promise.all([
+        const [usersData, reqsData, likesData, allMessagesData] = await Promise.all([
           dbGet('presence'),
           dbGet('chatRequests'),
-          dbGet('likes')
+          dbGet('likes'),
+          dbGet('messages')
         ]);
         remoteUsers = usersData || {};
         remoteRequests = reqsData || {};
         remoteLikes = likesData || {};
+        roomMessagesMap = allMessagesData || {};
+
+        if (activeChatRoomId) {
+          activeChatMessages = roomMessagesMap[activeChatRoomId] || {};
+          markRoomAsRead(activeChatRoomId, activeChatMessages);
+          await markIncomingMessagesReadInDb(activeChatRoomId, activeChatMessages);
+          renderChatMessages();
+        }
 
         renderOnlineUsers();
         renderRequestsList();
         renderChatsList();
         renderLikesList();
-
-        if (activeChatRoomId) {
-          const msgs = await dbGet(`messages/${activeChatRoomId}`);
-          activeChatMessages = msgs || {};
-          renderChatMessages();
-        }
       } catch (e) {}
+    }
+
+    function getMaxCreatedAt(msgsObj) {
+      let maxTs = 0;
+      Object.values(msgsObj || {}).forEach(m => {
+        if (m && typeof m.createdAt === 'number' && m.createdAt > maxTs) {
+          maxTs = m.createdAt;
+        }
+      });
+      return maxTs;
+    }
+
+    function markRoomAsRead(roomId, msgsObj) {
+      if (!roomId) return;
+      const maxTs = getMaxCreatedAt(msgsObj);
+      const prev = appState.lastReadByRoom[roomId] || 0;
+      const nextVal = Math.max(prev, maxTs, Date.now());
+      if (nextVal !== prev) {
+        appState.lastReadByRoom[roomId] = nextVal;
+        saveState();
+      }
+    }
+
+    function getUnreadCountForRoom(roomId) {
+      const msgs = Object.values(roomMessagesMap[roomId] || {});
+      const lastRead = appState.lastReadByRoom[roomId] || 0;
+      return msgs.filter(m => m && m.senderId && m.senderId !== deviceId && (m.createdAt || 0) > lastRead).length;
     }
 
     function initApp() {
@@ -885,6 +1032,7 @@
           appState = {
             ...appState,
             ...parsed,
+            lastReadByRoom: { ...(parsed.lastReadByRoom || {}) },
             profile: { ...appState.profile, ...(parsed.profile || {}) }
           };
         } catch (e) {}
@@ -899,7 +1047,7 @@
       pollTimer = setInterval(() => {
         publishPresence();
         syncFirebaseData();
-      }, 6000);
+      }, 2500);
     }
 
     function saveState() {
@@ -1014,7 +1162,7 @@
       }
 
       if (countBadge) {
-        countBadge.textContent = `${filtered.length} آنلاین`;
+        countBadge.textContent = `${toPersianDigits(filtered.length)} آنلاین`;
       }
 
       if (!filtered.length) {
@@ -1165,18 +1313,50 @@
         return;
       }
 
-      listEl.innerHTML = activeReqs.map(r => {
+      const uniquePeers = new Map();
+      activeReqs.forEach(r => {
         const isSender = r.fromId === deviceId;
         const peerId = isSender ? r.toId : r.fromId;
-        const peerName = isSender ? (r.toName || 'کاربر چتینو') : (r.fromName || 'کاربر چتینو');
+        const peerUser = remoteUsers[peerId] || {};
+        const peerName = peerUser.name || (isSender ? r.toName : r.fromName) || 'کاربر چتینو';
+        const roomId = getRoomId(deviceId, peerId);
+        const unreadCount = getUnreadCountForRoom(roomId);
+        const lastMsgTs = Math.max(getMaxCreatedAt(roomMessagesMap[roomId]), r.updatedAt || 0);
+
+        if (!uniquePeers.has(peerId)) {
+          uniquePeers.set(peerId, {
+            peerId,
+            peerName,
+            peerAvatar: peerUser.avatar || '',
+            unreadCount,
+            lastMsgTs
+          });
+        } else {
+          const prev = uniquePeers.get(peerId);
+          prev.unreadCount = Math.max(prev.unreadCount, unreadCount);
+          prev.lastMsgTs = Math.max(prev.lastMsgTs, lastMsgTs);
+        }
+      });
+
+      const items = Array.from(uniquePeers.values()).sort((a, b) => b.lastMsgTs - a.lastMsgTs);
+
+      listEl.innerHTML = items.map(item => {
+        const initial = escapeHtml((item.peerName || 'ک').charAt(0));
+        const avatarHtml = item.peerAvatar
+          ? `<img src="${escapeHtml(item.peerAvatar)}" class="avatar avatar-sm" alt="پروفایل" />`
+          : `<div class="avatar avatar-sm">${initial}</div>`;
+
+        const badgeHtml = item.unreadCount > 0
+          ? `<span class="unread-badge">${toPersianDigits(item.unreadCount)}</span>`
+          : '';
 
         return `
-          <div class="user-row">
-            <div>
-              <div style="font-weight:bold; font-size:13px;">${escapeHtml(peerName)}</div>
-              <div class="meta-line">گفتگوی دو‌نفره فعال</div>
+          <div class="chat-row" onclick="openChatRoom('${escapeHtml(item.peerId)}', '${escapeHtml(item.peerName)}')">
+            <div class="user-info">
+              ${avatarHtml}
+              <div style="font-weight:bold; font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(item.peerName)}</div>
             </div>
-            <button class="btn btn-primary btn-sm" onclick="openChatRoom('${escapeHtml(peerId)}', '${escapeHtml(peerName)}')">ورود به چت</button>
+            ${badgeHtml}
           </div>
         `;
       }).join('');
@@ -1204,22 +1384,30 @@
     async function openChatRoom(peerId, peerName) {
       activeChatPeer = { id: peerId, name: peerName };
       activeChatRoomId = getRoomId(deviceId, peerId);
-      document.getElementById('chatModalTitle').textContent = `چت با ${peerName}`;
+      document.getElementById('chatModalTitle').textContent = peerName;
       document.getElementById('chatModal').classList.add('open');
 
       try {
         const msgs = await dbGet(`messages/${activeChatRoomId}`);
         activeChatMessages = msgs || {};
+        roomMessagesMap[activeChatRoomId] = activeChatMessages;
       } catch (e) {
-        activeChatMessages = {};
+        activeChatMessages = roomMessagesMap[activeChatRoomId] || {};
       }
+      markRoomAsRead(activeChatRoomId, activeChatMessages);
+      await markIncomingMessagesReadInDb(activeChatRoomId, activeChatMessages);
       renderChatMessages();
+      renderChatsList();
     }
 
     function closeChatModal() {
+      if (activeChatRoomId) {
+        markRoomAsRead(activeChatRoomId, activeChatMessages);
+      }
       activeChatRoomId = null;
       activeChatPeer = null;
       document.getElementById('chatModal').classList.remove('open');
+      renderChatsList();
     }
 
     function renderChatMessages() {
@@ -1233,7 +1421,14 @@
 
       box.innerHTML = list.map(m => {
         const isMe = m.senderId === deviceId;
-        return `<div class="msg-bubble ${isMe ? 'msg-me' : 'msg-other'}">${escapeHtml(m.text)}</div>`;
+        if (isMe) {
+          const isRead = Boolean(m.readAt);
+          const tickHtml = isRead
+            ? '<span class="msg-meta tick-read" title="خوانده شده">✓✓</span>'
+            : '<span class="msg-meta tick-sent" title="ارسال شده">✓</span>';
+          return `<div class="msg-bubble msg-me">${escapeHtml(m.text)}${tickHtml}</div>`;
+        }
+        return `<div class="msg-bubble msg-other">${escapeHtml(m.text)}</div>`;
       }).join('');
       box.scrollTop = box.scrollHeight;
     }
@@ -1243,17 +1438,22 @@
       const text = (input.value || '').trim();
       if (!text || !activeChatRoomId) return;
 
+      const ts = Date.now();
       input.value = '';
       try {
         await dbPost(`messages/${activeChatRoomId}`, {
           senderId: deviceId,
           senderName: appState.profile.name || 'کاربر چتینو',
           text,
-          createdAt: Date.now()
+          createdAt: ts,
+          readAt: null
         });
         const msgs = await dbGet(`messages/${activeChatRoomId}`);
         activeChatMessages = msgs || {};
+        roomMessagesMap[activeChatRoomId] = activeChatMessages;
+        markRoomAsRead(activeChatRoomId, activeChatMessages);
         renderChatMessages();
+        renderChatsList();
       } catch (e) {
         showToast('خطا در ارسال پیام.');
       }
