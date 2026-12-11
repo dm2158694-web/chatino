@@ -16,6 +16,7 @@
       --accent-soft: rgba(56, 189, 248, 0.14);
       --green: #22c55e;
       --green-dark: #052e16;
+      --danger: #ef4444;
     }
 
     * {
@@ -86,6 +87,106 @@
       margin: 0 0 16px;
       font-size: 14px;
       color: var(--muted);
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 14px;
+      color: #e2e8f0;
+      font-weight: 600;
+    }
+
+    .form-input,
+    .form-textarea {
+      width: 100%;
+      background: #090f1d;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 14px;
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+    }
+
+    .form-input:focus,
+    .form-textarea:focus {
+      border-color: var(--accent);
+    }
+
+    .form-textarea {
+      min-height: 90px;
+      resize: vertical;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .btn-secondary {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 16px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--accent);
+    }
+
+    .status-msg {
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      display: none;
+    }
+
+    .status-msg.show {
+      display: block;
+    }
+
+    .status-msg.error {
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      color: #fca5a5;
+    }
+
+    .status-msg.info {
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #bae6fd;
+    }
+
+    .profile-card {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .profile-meta {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 4px;
     }
 
     .interests-grid {
@@ -269,6 +370,10 @@
       cursor: pointer;
     }
 
+    .hidden {
+      display: none;
+    }
+
     .footer-note {
       margin-top: 18px;
       text-align: center;
@@ -287,37 +392,145 @@
       </p>
     </section>
 
-    <section class="section" id="start">
-      <h2 class="section-title">۱. علایق خودت را انتخاب کن</h2>
-      <p class="section-desc">حداقل یک یا چند موضوع را انتخاب کن تا پیشنهادهای هم‌صحبت متناسب با سلیقه‌ات نمایش داده شوند.</p>
-      <div class="interests-grid" id="interestsGrid"></div>
-      <div class="selected-bar" id="selectedSummary"></div>
-    </section>
+    <!-- مرحله ۱: ورود با شماره تلفن و کد تایید -->
+    <section class="section" id="stepPhone">
+      <h2 class="section-title">۱. ورود با شماره تلفن و کد تایید</h2>
+      <p class="section-desc">
+        ابتدا شماره تلفن خود را وارد کنید و کد تایید را بگیرید. بدون وارد کردن کد صحیح، امکان ورود به مرحله بعد وجود ندارد.
+      </p>
 
-    <section class="section">
-      <h2 class="section-title">۲. پیشنهاد هم‌صحبت‌ها</h2>
-      <p class="section-desc">بر اساس علایق مشترک، هم‌صحبت‌های پیشنهادی مرتب می‌شوند:</p>
-      <div class="matches-list" id="matchesList"></div>
-
-      <div class="chat-box" id="chatBox">
-        <div class="chat-header">
-          <span id="chatPartnerName">گفت‌وگو</span>
-          <button type="button" class="interest-btn" id="closeChatBtn" style="padding: 4px 12px; font-size: 12px;">بستن</button>
-        </div>
-        <div id="chatMessages"></div>
-        <form class="chat-form" id="chatForm">
-          <input type="text" class="chat-input" id="chatInput" placeholder="پیام محترمانه خود را بنویسید..." required />
-          <button type="submit" class="btn-send">ارسال</button>
-        </form>
+      <div class="form-group">
+        <label class="form-label" for="phoneInput">شماره تلفن همراه</label>
+        <input
+          type="tel"
+          class="form-input"
+          id="phoneInput"
+          placeholder="مثال: 09123456789"
+          inputmode="tel"
+        />
       </div>
+
+      <div class="btn-row">
+        <button type="button" class="btn-primary" id="sendCodeBtn">ارسال کد تایید</button>
+      </div>
+
+      <div id="otpBox" class="hidden" style="margin-top: 16px;">
+        <div class="form-group">
+          <label class="form-label" for="otpInput">کد تایید ۶ رقمی</label>
+          <input
+            type="text"
+            class="form-input"
+            id="otpInput"
+            placeholder="کد ارسال‌شده را وارد کنید"
+            maxlength="6"
+            inputmode="numeric"
+          />
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn-primary" id="verifyCodeBtn">تایید کد و ادامه</button>
+          <button type="button" class="btn-secondary" id="changePhoneBtn">تغییر شماره</button>
+        </div>
+      </div>
+
+      <div id="phoneStatus" class="status-msg"></div>
     </section>
+
+    <!-- مرحله ۲: تکمیل پروفایل (نام، سن، شهر، بیوگرافی) -->
+    <section class="section hidden" id="stepProfile">
+      <h2 class="section-title">۲. تکمیل اطلاعات پروفایل</h2>
+      <p class="section-desc">
+        شماره شما تایید شد (<span id="verifiedPhoneText"></span>). حالا اطلاعات خود را وارد کنید:
+      </p>
+
+      <form id="profileForm">
+        <div class="form-group">
+          <label class="form-label" for="nameInput">نام</label>
+          <input type="text" class="form-input" id="nameInput" placeholder="نام شما" required />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="ageInput">سن</label>
+          <input
+            type="number"
+            class="form-input"
+            id="ageInput"
+            placeholder="مثال: 25"
+            min="13"
+            max="100"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="cityInput">شهر</label>
+          <input type="text" class="form-input" id="cityInput" placeholder="مثال: تهران" required />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="bioInput">بیوگرافی</label>
+          <textarea
+            class="form-textarea"
+            id="bioInput"
+            placeholder="کوتاه درباره خودتان، علایق یا حال‌وهوای گفت‌وگو بنویسید..."
+            required
+          ></textarea>
+        </div>
+
+        <div class="btn-row">
+          <button type="submit" class="btn-primary">ذخیره پروفایل و ورود به چتینو</button>
+        </div>
+      </form>
+
+      <div id="profileStatus" class="status-msg"></div>
+    </section>
+
+    <!-- بخش اصلی برنامه بعد از تکمیل پروفایل -->
+    <div id="mainApp" class="hidden">
+      <section class="section">
+        <div class="profile-card">
+          <div>
+            <strong id="userDisplayName" style="font-size: 17px; color: var(--accent);"></strong>
+            <div class="profile-meta" id="userDisplayMeta"></div>
+            <p class="match-bio" id="userDisplayBio" style="margin-top: 8px;"></p>
+          </div>
+          <button type="button" class="btn-secondary" id="resetSessionBtn">خروج / تغییر شماره</button>
+        </div>
+      </section>
+
+      <section class="section" id="start">
+        <h2 class="section-title">علایق خودت را انتخاب کن</h2>
+        <p class="section-desc">حداقل یک یا چند موضوع را انتخاب کن تا پیشنهادهای هم‌صحبت متناسب با سلیقه‌ات نمایش داده شوند.</p>
+        <div class="interests-grid" id="interestsGrid"></div>
+        <div class="selected-bar" id="selectedSummary"></div>
+      </section>
+
+      <section class="section">
+        <h2 class="section-title">پیشنهاد هم‌صحبت‌ها</h2>
+        <p class="section-desc">بر اساس علایق مشترک، هم‌صحبت‌های پیشنهادی مرتب می‌شوند:</p>
+        <div class="matches-list" id="matchesList"></div>
+
+        <div class="chat-box" id="chatBox">
+          <div class="chat-header">
+            <span id="chatPartnerName">گفت‌وگو</span>
+            <button type="button" class="interest-btn" id="closeChatBtn" style="padding: 4px 12px; font-size: 12px;">بستن</button>
+          </div>
+          <div id="chatMessages"></div>
+          <form class="chat-form" id="chatForm">
+            <input type="text" class="chat-input" id="chatInput" placeholder="پیام محترمانه خود را بنویسید..." required />
+            <button type="submit" class="btn-send">ارسال</button>
+          </form>
+        </div>
+      </section>
+    </div>
 
     <p class="footer-note">
-      نسخه اولیه رابط کاربری Chatino — تمرکز بر گفت‌وگوی سازنده و احترام متقابل.
+      نسخه رابط کاربری Chatino — تمرکز بر گفت‌وگوی سازنده و احترام متقابل.
     </p>
   </main>
 
   <script>
+    const STORAGE_KEY = "chatino_user_session_v1";
+
     const INTERESTS = [
       { id: "cinema", label: "🎬 فیلم و سریال" },
       { id: "book", label: "📚 کتاب و مطالعه" },
@@ -354,6 +567,34 @@
 
     let selectedIds = new Set(["cinema", "sport"]);
     let activePartner = null;
+    let pendingPhone = "";
+    let generatedOtp = "";
+    let currentUser = null;
+
+    const stepPhone = document.getElementById("stepPhone");
+    const stepProfile = document.getElementById("stepProfile");
+    const mainApp = document.getElementById("mainApp");
+
+    const phoneInput = document.getElementById("phoneInput");
+    const sendCodeBtn = document.getElementById("sendCodeBtn");
+    const otpBox = document.getElementById("otpBox");
+    const otpInput = document.getElementById("otpInput");
+    const verifyCodeBtn = document.getElementById("verifyCodeBtn");
+    const changePhoneBtn = document.getElementById("changePhoneBtn");
+    const phoneStatus = document.getElementById("phoneStatus");
+
+    const verifiedPhoneText = document.getElementById("verifiedPhoneText");
+    const profileForm = document.getElementById("profileForm");
+    const nameInput = document.getElementById("nameInput");
+    const ageInput = document.getElementById("ageInput");
+    const cityInput = document.getElementById("cityInput");
+    const bioInput = document.getElementById("bioInput");
+    const profileStatus = document.getElementById("profileStatus");
+
+    const userDisplayName = document.getElementById("userDisplayName");
+    const userDisplayMeta = document.getElementById("userDisplayMeta");
+    const userDisplayBio = document.getElementById("userDisplayBio");
+    const resetSessionBtn = document.getElementById("resetSessionBtn");
 
     const interestsGrid = document.getElementById("interestsGrid");
     const selectedSummary = document.getElementById("selectedSummary");
@@ -364,6 +605,143 @@
     const chatForm = document.getElementById("chatForm");
     const chatInput = document.getElementById("chatInput");
     const closeChatBtn = document.getElementById("closeChatBtn");
+
+    function showMessage(el, text, type = "info") {
+      el.textContent = text;
+      el.className = `status-msg show ${type}`;
+    }
+
+    function hideMessage(el) {
+      el.className = "status-msg";
+      el.textContent = "";
+    }
+
+    function normalizePhone(raw) {
+      const digitsOnly = raw.replace(/\D/g, "");
+      if (/^09\d{9}$/.test(digitsOnly)) {
+        return digitsOnly;
+      }
+      if (/^989\d{9}$/.test(digitsOnly)) {
+        return "0" + digitsOnly.slice(2);
+      }
+      if (/^\+?\d{10,15}$/.test(raw.trim())) {
+        return raw.trim();
+      }
+      return null;
+    }
+
+    function showStep(stepName) {
+      stepPhone.classList.add("hidden");
+      stepProfile.classList.add("hidden");
+      mainApp.classList.add("hidden");
+
+      if (stepName === "phone") {
+        stepPhone.classList.remove("hidden");
+      } else if (stepName === "profile") {
+        stepProfile.classList.remove("hidden");
+      } else if (stepName === "app") {
+        mainApp.classList.remove("hidden");
+      }
+    }
+
+    sendCodeBtn.addEventListener("click", () => {
+      hideMessage(phoneStatus);
+      const cleanPhone = normalizePhone(phoneInput.value);
+      if (!cleanPhone) {
+        showMessage(phoneStatus, "لطفاً یک شماره تلفن معتبر وارد کنید (مثلاً 09123456789).", "error");
+        return;
+      }
+
+      pendingPhone = cleanPhone;
+      generatedOtp = String(Math.floor(100000 + Math.random() * 900000));
+      otpInput.value = "";
+      otpBox.classList.remove("hidden");
+
+      showMessage(
+        phoneStatus,
+        `کد تایید برای شماره ${pendingPhone} صادر شد. (کد آزمایشی تا زمان اتصال پنل پیامکی: ${generatedOtp})`,
+        "info"
+      );
+    });
+
+    verifyCodeBtn.addEventListener("click", () => {
+      hideMessage(phoneStatus);
+      const enteredOtp = otpInput.value.trim();
+
+      if (!pendingPhone || !generatedOtp) {
+        showMessage(phoneStatus, "ابتدا دکمه «ارسال کد تایید» را بزنید.", "error");
+        return;
+      }
+
+      if (enteredOtp !== generatedOtp) {
+        showMessage(phoneStatus, "کد واردشده صحیح نیست. لطفاً کد درست را وارد کنید.", "error");
+        return;
+      }
+
+      verifiedPhoneText.textContent = pendingPhone;
+      showStep("profile");
+    });
+
+    changePhoneBtn.addEventListener("click", () => {
+      pendingPhone = "";
+      generatedOtp = "";
+      otpInput.value = "";
+      otpBox.classList.add("hidden");
+      hideMessage(phoneStatus);
+    });
+
+    profileForm.addEventListener("submit", e => {
+      e.preventDefault();
+      hideMessage(profileStatus);
+
+      const name = nameInput.value.trim();
+      const age = Number(ageInput.value);
+      const city = cityInput.value.trim();
+      const bio = bioInput.value.trim();
+
+      if (!name || !age || age < 13 || age > 100 || !city || !bio) {
+        showMessage(profileStatus, "لطفاً نام، سن معتبر، شهر و بیوگرافی را کامل وارد کنید.", "error");
+        return;
+      }
+
+      currentUser = {
+        phone: pendingPhone,
+        name,
+        age,
+        city,
+        bio
+      };
+
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(currentUser));
+      renderUserHeader();
+      showStep("app");
+      renderInterests();
+      renderMatches();
+    });
+
+    function renderUserHeader() {
+      if (!currentUser) return;
+      userDisplayName.textContent = currentUser.name;
+      userDisplayMeta.textContent = `سن: ${currentUser.age} • شهر: ${currentUser.city} • شماره: ${currentUser.phone}`;
+      userDisplayBio.textContent = currentUser.bio;
+    }
+
+    resetSessionBtn.addEventListener("click", () => {
+      localStorage.removeItem(STORAGE_KEY);
+      currentUser = null;
+      pendingPhone = "";
+      generatedOtp = "";
+      phoneInput.value = "";
+      otpInput.value = "";
+      nameInput.value = "";
+      ageInput.value = "";
+      cityInput.value = "";
+      bioInput.value = "";
+      otpBox.classList.add("hidden");
+      hideMessage(phoneStatus);
+      hideMessage(profileStatus);
+      showStep("phone");
+    });
 
     function getInterestLabel(id) {
       const found = INTERESTS.find(item => item.id === id);
@@ -450,9 +828,10 @@
       chatBox.classList.add("visible");
 
       const sharedNames = person.common.map(getInterestLabel).join(" و ");
+      const senderTitle = currentUser ? currentUser.name : "شما";
       const intro = sharedNames
-        ? `سلام! خوشحالم که در «${sharedNames}» هم‌سلیقه هستیم. نظرت درباره این موضوع چیه؟`
-        : `سلام! خوشبختم؛ دوست داری درباره چه موضوعی گپ بزنیم؟`;
+        ? `سلام ${senderTitle}! خوشحالم که در «${sharedNames}» هم‌سلیقه هستیم. نظرت درباره این موضوع چیه؟`
+        : `سلام ${senderTitle}! خوشبختم؛ دوست داری درباره چه موضوعی گپ بزنیم؟`;
 
       addMessage(`${person.name}: ${intro}`, "partner");
       chatBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
@@ -463,7 +842,8 @@
       const text = chatInput.value.trim();
       if (!text || !activePartner) return;
 
-      addMessage(`شما: ${text}`, "user");
+      const senderName = currentUser ? currentUser.name : "شما";
+      addMessage(`${senderName}: ${text}`, "user");
       chatInput.value = "";
 
       setTimeout(() => {
@@ -479,8 +859,24 @@
       activePartner = null;
     });
 
-    renderInterests();
-    renderMatches();
+    const savedRaw = localStorage.getItem(STORAGE_KEY);
+    if (savedRaw) {
+      try {
+        currentUser = JSON.parse(savedRaw);
+        if (currentUser && currentUser.name && currentUser.phone) {
+          renderUserHeader();
+          showStep("app");
+          renderInterests();
+          renderMatches();
+        } else {
+          showStep("phone");
+        }
+      } catch (_) {
+        showStep("phone");
+      }
+    } else {
+      showStep("phone");
+    }
   </script>
 </body>
 </html>
